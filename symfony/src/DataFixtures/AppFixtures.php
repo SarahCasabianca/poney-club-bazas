@@ -155,17 +155,16 @@ class AppFixtures extends Fixture
         }
 
         foreach ([
-            [$articles[0], 'Camille', 'Merci pour l\'info !', 'approuve', '-11 days'],
-            [$articles[0], 'Julien', 'Très bien, on sera là.', 'approuve', '-10 days'],
-            [$articles[0], 'Visiteur', 'Commentaire en attente de modération.', 'en_attente', '-1 day'],
-            [$articles[1], 'Léa', 'Mon fils est ravi de s\'inscrire.', 'approuve', '-4 days'],
-        ] as [$article, $pseudo, $content, $status, $date]) {
+            [$articles[0], 'Camille', 'Merci pour l\'info !', '-11 days'],
+            [$articles[0], 'Julien', 'Très bien, on sera là.', '-10 days'],
+            [$articles[0], 'Visiteur', 'en_attente', '-1 day'],
+            [$articles[1], 'Léa', 'Mon fils est ravi de s\'inscrire.', '-4 days'],
+        ] as [$article, $pseudo, $content, $date]) {
             $manager->persist(
                 (new Comment())
                     ->setArticle($article)
                     ->setPseudo($pseudo)
                     ->setContent($content)
-                    ->setStatus($status)
                     ->setDate(new \DateTime($date))
             );
         }

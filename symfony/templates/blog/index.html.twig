@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Actualités du club – Poney Club de Bazas{% endblock %}
+
+{% block body %}
+    <div class="title-bubble mb-4">
+        <h1 class="h3 m-0">Actualités du club</h1>
+    </div>
+
+    <div class="d-flex flex-column gap-4">
+        {% for article in articles %}
+            {% set cover = article.images|first %}
+            <article class="card-site article-card position-relative">
+                <div class="row g-3 align-items-center">
+                    <div class="col-12 col-md-4">
+                        {% if cover %}
+                            <img src="/{{ cover.path }}" alt="" class="article-cover" loading="lazy">
+                        {% else %}
+                            <div class="article-cover article-cover--empty" aria-hidden="true"></div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <p class="article-meta mb-1">{{ article.category.name }} · {{ article.date|date('d/m/Y') }}</p>
+                        <h2 class="h5 mb-2">
+                            <a href="{{ path('app_article', {id: article.id}) }}" class="stretched-link article-link">{{ article.title }}</a>
+                        </h2>
+                        <p class="m-0 small">
+                            {{ article.content|slice(0, 160) }}{% if article.content|length > 160 %}…{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <div class="card-site">Aucun article pour le moment.</div>
+        {% endfor %}
+    </div>
+{% endblock %}

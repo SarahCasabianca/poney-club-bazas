@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ article.title }} – Poney Club de Bazas{% endblock %}
+
+{% block body %}
+    <a href="{{ path('app_blog') }}" class="back-link mb-3 d-inline-block">← Retour au blog</a>
+
+    <article class="card-site card-article mb-4">
+        <p class="article-meta mb-1">{{ article.category.name }} · {{ article.date|date('d/m/Y') }}</p>
+        <h1 class="h3">{{ article.title }}</h1>
+
+        {% set images = article.images %}
+        {% if images|length > 0 %}
+            {% set cover = images|first %}
+            <img src="/{{ cover.path }}" alt="Photo principale de l’article « {{ article.title }} »" class="article-photo mb-2">
+            {% if images|length > 1 %}
+                <div class="row g-2 mb-3">
+                    {% for image in images|slice(1) %}
+                        <div class="col-4">
+                            <img src="/{{ image.path }}" alt="Photo {{ loop.index + 1 }} de l’article « {{ article.title }} »" class="article-thumb" loading="lazy">
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="article-content">{{ article.content|nl2br }}</div>
+
+        <p class="mt-3 mb-0 fw-bold">♥ {{ likes }} j’aime</p>
+    </article>
+
+    <section class="card-site card-article" aria-labelledby="comments-title">
+        <h2 class="h5" id="comments-title">Commentaires ({{ comments|length }})</h2>
+
+        {% for comment in comments %}
+            <div class="comment">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ comment.pseudo }}</strong>
+                    <span class="small text-muted">{{ comment.date|date('d/m/Y') }}</span>
+                </div>
+                <p class="m-0">{{ comment.content|nl2br }}</p>
+            </div>
+        {% else %}
+            <p class="text-muted m-0">Soyez le premier à commenter.</p>
+        {% endfor %}
+    </section>
+        <section class="card-site card-article mt-4" id="comment-form" aria-labelledby="comment-form-title">
+        <h2 class="h5 mb-3" id="comment-form-title">Laisser un commentaire</h2>
+
+        {{ form_start(form, {action: path('app_article', {id: article.id}) ~ '#comment-form'}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.pseudo) }}
+            {{ form_row(form.content) }}
+            <button type="submit" class="btn btn-site">Envoyer</button>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}
