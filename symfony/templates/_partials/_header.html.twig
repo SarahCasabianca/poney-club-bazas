@@ -1,0 +1,36 @@
+{# Website navigation and logo #}
+
+{# Get the current route name to highlight the active page link in green #}
+{% set route = app.request.attributes.get('_route') %}
+<header class="site-header">
+    <nav class="navbar navbar-expand-md">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ path('app_home') }}">
+                {# Show this section only when the condition is met. #}
+                {% if site_config.logo|default('') %}
+                    <img src="{{ site_config.logo }}" alt="Logo du Poney Club de Bazas" style="max-height: 52px; max-width: 150px; object-fit: contain;">
+                {% endif %}
+                <span>Poney Club de Bazas</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#menu" aria-controls="menu"
+                    aria-expanded="false" aria-label="Ouvrir le menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {{ route == 'app_home' ? 'active' : '' }}" href="{{ path('app_home') }}">Accueil</a>
+                    </li>
+                    {# Other links will go the path('...') when they exist #}
+                    <li class="nav-item"><a class="nav-link {{ route == 'app_cavalerie' ? 'active' : '' }}" href="{{ path('app_cavalerie') }}">Cavalerie</a></li>
+                    <li class="nav-item"><a class="nav-link {{ route == 'app_tarifs' ? 'active' : '' }}" href="{{ path('app_tarifs') }}">Tarifs</a></li>
+                    <li class="nav-item"><a class="nav-link {{ route in ['app_blog', 'app_article'] ? 'active' : '' }}" href="{{ path('app_blog') }}">Blog</a></li>
+                    <li class="nav-item"><a class="nav-link {{ route == 'app_contact' ? 'active' : '' }}" href="{{ path('app_contact') }}">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

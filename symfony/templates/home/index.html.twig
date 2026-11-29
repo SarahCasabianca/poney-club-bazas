@@ -1,0 +1,205 @@
+{# jSingle {} for instructions, for displaying {{  }}  #}
+
+{% extends 'base.html.twig' %}
+
+{# Render the title section of the template. #}
+{% block title %}Accueil – Poney Club de Bazas{% endblock %}
+
+{# Default text if block is not set #}
+{% block body %}
+
+
+{# Home page banner #}
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+
+    {# Image carousel #}
+    <div id="homeCarousel"
+         class="carousel slide"
+         data-bs-ride="carousel"
+         data-bs-interval="5000"
+         data-bs-pause="hover">
+
+        <div class="carousel-indicators">
+            <button type="button"
+                    data-bs-target="#homeCarousel"
+                    data-bs-slide-to="0"
+                    class="active"
+                    aria-current="true"
+                    aria-label="Image 1"></button>
+
+            <button type="button"
+                    data-bs-target="#homeCarousel"
+                    data-bs-slide-to="1"
+                    aria-label="Image 2"></button>
+
+            <button type="button"
+                    data-bs-target="#homeCarousel"
+                    data-bs-slide-to="2"
+                    aria-label="Image 3"></button>
+        </div>
+
+        <div class="carousel-inner">
+
+            <div class="carousel-item active">
+                <div class="ratio ratio-21x9">
+                    <img src="{{ site_config.banner_1|default('/images/banner/banniere1.webp') }}"
+                         class="w-100 h-100 object-fit-cover"
+                         alt="Terrain extérieur du Poney Club de Bazas">
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="ratio ratio-21x9">
+                    <img src="{{ site_config.banner_2|default('/images/banner/banniere2.webp') }}"
+                         class="w-100 h-100 object-fit-cover"
+                         alt="Manège couvert du club">
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="ratio ratio-21x9">
+                    <img src="{{ site_config.banner_3|default('/images/banner/banniere3.webp') }}"
+                         class="w-100 h-100 object-fit-cover"
+                         alt="Les poneys du club">
+                </div>
+            </div>
+
+        </div>
+
+        <button class="carousel-control-prev"
+                type="button"
+                data-bs-target="#homeCarousel"
+                data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"
+                  aria-hidden="true"></span>
+            <span class="visually-hidden">Précédent</span>
+        </button>
+
+        <button class="carousel-control-next"
+                type="button"
+                data-bs-target="#homeCarousel"
+                data-bs-slide="next">
+            <span class="carousel-control-next-icon"
+                  aria-hidden="true"></span>
+            <span class="visually-hidden">Suivant</span>
+        </button>
+
+    </div>
+
+    {# Text below the carousel #}
+    <div class="card-body p-4">
+
+        <h1 class="h2 fw-bold mb-2">
+            Bienvenue au Poney Club de Bazas
+        </h1>
+
+        <p class="text-secondary mb-3">
+            Cadre familial, nature, dès 2 ans
+        </p>
+
+        <a href="{{ path('app_contact') }}"
+           class="btn btn-site">
+            Nous contacter
+        </a>
+
+    </div>
+
+</div>
+
+
+
+{# Club introduction #}
+<section class="mb-4">
+
+    <div class="title-bubble mb-3">
+        <h2 class="h4 mb-0">Le club</h2>
+    </div>
+
+    <div class="card-site">
+
+        <p>
+            Au Poney Club de Bazas, Perrine vous accueille
+            dans un cadre calme et familial, au milieu d'une
+            clairière de pins et de châtaigniers, avec des
+            allées de sable, des vues imprenables, le bleu
+            du ciel et le vert des pins...
+        </p>
+
+        <p>
+            Découverte dès l'âge de 2 ans.
+            Apprentissage ludique.
+        </p>
+
+        <p>
+            Un univers idéal pour venir gambader à dos
+            de nos amis les poneys.
+        </p>
+
+        <p class="mb-0">
+            À 3 min du McDo et Super U.<br>
+            Accessible à vélo par piste cyclable.
+        </p>
+
+    </div>
+
+</section>
+
+
+{# Riding lessons section #}
+<section class="mb-4">
+
+    {# Section title #}
+    <div class="title-bubble mb-3">
+        <h2 class="h4 mb-0">Les cours</h2>
+    </div>
+
+    {# Lesson cards #}
+    <div class="row g-3">
+
+        {# Regular club riders #}
+        <div class="col-md-6">
+            <div class="card-site">
+
+                <div class="ratio ratio-16x9 mb-3">
+                    <img src="{{ site_config.home_club_riders_image|default(site_config.banner_1|default('/images/banner/banniere1.webp')) }}"
+                         class="w-100 h-100 object-fit-cover rounded"
+                         alt="Activités au Poney Club de Bazas">
+                </div>
+
+                <h3 class="h5 fw-bold">Cavaliers du club</h3>
+
+                <p class="small text-secondary mb-0">
+                    Cours à l'année dès 2 ans, tous niveaux.
+                    Balades en forêt, obstacle, dressage et éthologie.
+                </p>
+
+            </div>
+        </div>
+
+        {# Visitors and occasional riders #}
+        <div class="col-md-6">
+            <div class="card-site">
+
+                <div class="ratio ratio-16x9 mb-3">
+                    <img src="{{ site_config.home_visiting_riders_image|default(site_config.banner_2|default('/images/banner/banniere2.webp')) }}"
+                         class="w-100 h-100 object-fit-cover rounded"
+                         alt="Installations du Poney Club de Bazas">
+                </div>
+
+                <h3 class="h5 fw-bold">Cavaliers de passage</h3>
+
+                <p class="small text-secondary mb-0">
+                    Séance découverte, stages de perfectionnement
+                    et balades en forêt. Ouvert pendant les vacances
+                    scolaires, du lundi au vendredi.
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+{% endblock %}

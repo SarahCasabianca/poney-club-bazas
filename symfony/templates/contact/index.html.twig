@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{# Render the title section of the template. #}
+{% block title %}Contact - Poney Club de Bazas{% endblock %}
+
+{# Render the body section of the template. #}
+{% block body %}
+
+{# Contact details and message form #}
+
+<div class="contact-page">
+
+    {# Page title #}
+    <div class="title-bubble contact-title mb-3">
+        <h1>Nous contacter</h1>
+    </div>
+
+    <div class="row g-4">
+
+        {# Contact details and map #}
+        <div class="col-md-6">
+            <div class="card-site contact-card">
+
+                <div class="contact-info">
+                    <div class="contact-detail">
+                        <h2>Adresse</h2>
+                        <p>{{ site_config.contact_address|default('Lieu-dit Garlope, 33430 Bazas') }}</p>
+                    </div>
+
+                    <div class="contact-detail">
+                        <h2>Téléphone</h2>
+                        <p>{{ site_config.contact_phone|default('06 43 26 11 29') }}</p>
+                    </div>
+                </div>
+
+                <div class="ratio ratio-4x3 rounded overflow-hidden">
+                    <iframe
+                        src="https://www.google.com/maps?q=44.44399,-0.26225&output=embed"
+                        title="Localisation du Poney Club de Bazas"
+                        allowfullscreen
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+
+            </div>
+        </div>
+
+        {# Contact form #}
+        <div class="col-md-6">
+            <div class="card-site contact-card">
+
+                {{ form_start(contactForm, {'attr': {'class': 'contact-form'}}) }}
+
+                    {{ form_row(contactForm.name, {
+                        'label': 'Nom',
+                        'attr': {'class': 'form-control'}
+                    }) }}
+
+                    {{ form_row(contactForm.email, {
+                        'label': 'E-mail',
+                        'attr': {'class': 'form-control'}
+                    }) }}
+
+                    {{ form_row(contactForm.subject, {
+                        'label': 'Sujet',
+                        'attr': {'class': 'form-control'}
+                    }) }}
+
+                    {{ form_row(contactForm.message, {
+                        'label': 'Message',
+                        'attr': {'class': 'form-control'}
+                    }) }}
+
+                    {{ form_widget(contactForm.submit, {
+                        'attr': {'class': 'btn btn-site'}
+                    }) }}
+
+                {{ form_end(contactForm) }}
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

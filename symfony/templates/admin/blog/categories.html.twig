@@ -1,0 +1,9 @@
+{% extends 'admin/base.html.twig' %}
+{# Render the title section of the template. #}
+{% block title %}Catégories du blog - Administration{% endblock %}
+{# Render the body section of the template. #}
+{% block body %}
+<h1 class="h2 mb-1">Catégories du blog</h1><p class="text-muted mb-4">Gérez les catégories proposées lors de la rédaction des articles.</p>
+<div class="card card-site p-3 p-md-4 mb-4"><form method="post" class="row g-2 align-items-end"><input type="hidden" name="_token" value="{{ csrf_token('blog_categories') }}"><div class="col"><label for="name" class="form-label">Nouvelle catégorie</label><input class="form-control" id="name" name="name" maxlength="100" required></div><div class="col-auto"><button class="btn btn-site">Ajouter</button></div></form></div>
+<div class="card card-site p-3 p-md-4"><ul class="list-group list-group-flush">{% for category in categories %}<li class="list-group-item d-flex justify-content-between align-items-center"><span>{{ category.name }}</span><form method="post" action="{{ path('app_admin_blog_category_delete', {id: category.id}) }}" onsubmit="return confirm('Supprimer cette catégorie ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete_blog_category_' ~ category.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer</button></form></li>{% else %}<li class="list-group-item text-muted">Aucune catégorie.</li>{% endfor %}</ul></div><a href="{{ path('app_admin_blog_index') }}" class="btn btn-outline-secondary mt-3">Retour au blog</a>
+{% endblock %}

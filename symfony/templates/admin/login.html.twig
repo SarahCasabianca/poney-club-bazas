@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{# Render the title section of the template. #}
+{% block title %}Connexion administration - Poney Club de Bazas{% endblock %}
+
+{# Render the body section of the template. #}
+{% block body %}
+    <div class="row justify-content-center py-5">
+        <div class="col-12 col-md-7 col-lg-5">
+            <div class="card card-site p-4 p-md-5">
+                <h1 class="h3 text-center mb-4">Administration</h1>
+
+                {# Show this section only when the condition is met. #}
+                {% if error %}
+                    <div class="alert alert-danger" role="alert">
+                        Adresse e-mail ou mot de passe incorrect.
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Adresse e-mail</label>
+                        <input
+                            type="email"
+                            id="username"
+                            name="_username"
+                            value="{{ last_username }}"
+                            class="form-control"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="_password"
+                            class="form-control"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                    <button type="submit" class="btn btn-site w-100">Se connecter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

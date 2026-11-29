@@ -1,0 +1,90 @@
+{% extends 'admin/base.html.twig' %}
+
+{# Render the title section of the template. #}
+{% block title %}Gestion des tarifs - Administration{% endblock %}
+
+{# Manage the season label and the rates displayed on the public page. #}
+{% block body %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Gestion des tarifs</h1>
+            <p class="text-muted mb-0">Les modifications sont visibles sur la page publique des tarifs.</p>
+        </div>
+        <div class="d-flex gap-2"><a href="{{ path('app_admin_rate_categories') }}" class="btn btn-outline-secondary">Catégories</a><a href="{{ path('app_admin_rate_new') }}" class="btn btn-site">Ajouter un tarif</a></div>
+    </div>
+
+    <section class="card card-site h-auto p-3 p-md-4 mb-4">
+        <h2 class="h5 mb-2">Saison affichée sur le site</h2>
+        <p class="small text-muted">Cette année apparaît dans la pastille « Saison {{ season|default('2025-2026') }} » sur la page publique des tarifs.</p>
+        <form method="post" class="row g-2 align-items-end">
+            <input type="hidden" name="_token" value="{{ csrf_token('rate_season') }}">
+            <div class="col-12 col-sm-6 col-md-4">
+                <label for="season" class="form-label">Année de la saison</label>
+                <input type="text" class="form-control" id="season" name="season"
+                       value="{{ season|default('2025-2026') }}" pattern="[0-9]{4}-[0-9]{4}"
+                       placeholder="2025-2026" required>
+                <div class="form-text">Format attendu : 2025-2026.</div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-site">Mettre à jour la saison</button>
+            </div>
+        </form>
+    </section>
+
+    {# Each category gets its own card and rate table. #}
+{% for category in categories %}
+        <section class="card card-site h-auto p-3 p-md-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">{{ category.name }}</h2>
+                <span class="badge text-bg-light">{{ category.rates|length }} tarif(s)</span>
+            </div>
+
+            {# Show this section only when the condition is met. #}
+            {% if category.rates is not empty %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Description</th>
+                                <th class="text-nowrap">Prix</th>
+                                <th>Position</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {# Display each item from the collection. #}
+                            {% for rate in category.rates %}
+                                <tr>
+                                    <td class="fw-semibold">{{ rate.name }}</td>
+                                    <td>{{ rate.description ?: '—' }}</td>
+                                    <td class="text-nowrap">{{ rate.price|number_format(2, ',', ' ') }} €</td>
+                                    <td>{{ rate.position }}</td>
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ path('app_admin_rate_edit', {id: rate.id}) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                                        <form method="post" action="{{ path('app_admin_rate_delete', {id: rate.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce tarif ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_rate_' ~ rate.id) }}">
+                                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">Aucun tarif dans cette catégorie.</p>
+            {% endif %}
+
+            {# Show this section only when the condition is met. #}
+            {% if category.note %}
+                <div class="border-top pt-3 mt-3">
+                    <p class="small fw-bold mb-1">Note affichée sur le site</p>
+                    <p class="small text-muted mb-0">{{ category.note|nl2br }}</p>
+                </div>
+            {% endif %}
+        </section>
+    {% else %}
+        <div class="alert alert-info">Aucune catégorie de tarifs n'a été trouvée.</div>
+    {% endfor %}
+{% endblock %}

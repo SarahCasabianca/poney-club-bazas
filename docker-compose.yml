@@ -1,0 +1,62 @@
+services:
+  app:
+    build:
+      context: ./docker/php
+    container_name: poneyclub_app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./symfony:/var/www/html
+    environment:
+      APP_ENV: dev
+      APP_SECRET: local-development-secret-change-before-production
+      DATABASE_URL: "${DATABASE_URL:-mysql://poneyclub:poneyclub_dev@database:3306/poneyclub?serverVersion=8.4&charset=utf8mb4}"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - poneyclub
+
+  database:
+    image: mysql:8.4
+    container_name: poneyclub_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-poneyclub}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev}
+      MYSQL_USER: ${MYSQL_USER:-poneyclub}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-poneyclub_dev}
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    networks:
+      - poneyclub
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: poneyclub_pma
+    restart: unless-stopped
+    environment:
+      PMA_HOST: database
+      PMA_USER: root
+      PMA_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev}
+    ports:
+      - "8081:80"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - poneyclub
+
+volumes:
+  db_data:
+
+networks:
+  poneyclub:

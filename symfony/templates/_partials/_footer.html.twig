@@ -1,0 +1,21 @@
+{# Website footer with legal information and administrator access #}
+<footer class="site-footer">
+    <div class="container">
+        <div class="row align-items-center gy-3 text-center">
+            <div class="col-12 col-md-4 text-md-start">
+                <a class="footer-link" href="{{ path('app_legal') }}">Mentions légales</a>
+            </div>
+
+            <div class="col-12 col-md-4">
+                {# Display the current year automatically. #}
+                <span>© {{ 'now'|date('Y') }} Poney Club de Bazas</span>
+            </div>
+
+            <div class="col-12 col-md-4 text-md-end">
+                <a class="btn btn-outline-light btn-sm" href="{{ path('app_admin_login') }}">
+                    Espace administrateur
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>

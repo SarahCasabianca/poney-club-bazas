@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{# Render the title section of the template. #}
+{% block title %}Actualités du club – Poney Club de Bazas{% endblock %}
+
+{# Render the body section of the template. #}
+{% block body %}
+
+{# Blog article list #}
+    <div class="title-bubble mb-4">
+        <h1 class="h3 m-0">Actualités du club</h1>
+    </div>
+
+    <div class="d-flex flex-column gap-4">
+        {# Display each item from the collection. #}
+        {% for article in articles %}
+            {% set cover = article.images|first %}
+            <article class="card-site article-card position-relative">
+                <div class="row g-3 align-items-center">
+                    <div class="col-12 col-md-4">
+                        {# Show this section only when the condition is met. #}
+                        {% if cover %}
+                            <img src="/{{ cover.path }}" alt="" class="article-cover" loading="lazy">
+                        {% else %}
+                            <img src="/images/banner/banniere3.webp"
+                                 alt="Les poneys du Poney Club de Bazas"
+                                 class="article-cover"
+                                 loading="lazy">
+                        {% endif %}
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <p class="article-meta mb-1">{{ article.category.name }} · {{ article.date|date('d/m/Y') }}</p>
+                        <h2 class="h5 mb-2">
+                            <a href="{{ path('app_article', {id: article.id}) }}" class="stretched-link article-link">{{ article.title }}</a>
+                        </h2>
+                        <p class="m-0 small">
+                            {{ article.content|slice(0, 160) }}{% if article.content|length > 160 %}…{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <div class="card-site">Aucun article pour le moment.</div>
+        {% endfor %}
+    </div>
+{% endblock %}

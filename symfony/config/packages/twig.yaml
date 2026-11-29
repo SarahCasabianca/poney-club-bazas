@@ -1,0 +1,9 @@
+# Project configuration
+twig:
+    file_name_pattern: "*.twig"
+    form_themes: ["bootstrap_5_layout.html.twig"]
+
+when@test:
+# Configure Twig templates and the Bootstrap form theme.
+    twig:
+        strict_variables: true

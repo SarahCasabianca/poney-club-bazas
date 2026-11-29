@@ -1,0 +1,75 @@
+{% extends 'admin/base.html.twig' %}
+
+{# Render the title section of the template. #}
+{% block title %}Tableau de bord - Administration{% endblock %}
+
+{# Render the body section of the template. #}
+{% block body %}
+    <div class="mb-4">
+        <h1 class="h2 mb-1">Tableau de bord</h1>
+        <p class="text-muted mb-0">Bienvenue {{ app.user.pseudo }} dans votre espace d'administration.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="card card-site h-100 p-3">
+                <p class="text-muted mb-1">Poneys</p>
+                <p class="display-6 fw-bold mb-0" style="color: #4f6349;">{{ counts.horses }}</p>
+                <span class="small text-muted">dans la cavalerie</span>
+            </section>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="card card-site h-100 p-3">
+                <p class="text-muted mb-1">Tarifs</p>
+                <p class="display-6 fw-bold mb-0" style="color: #4f6349;">{{ counts.rates }}</p>
+                <span class="small text-muted">tarifs enregistrés</span>
+            </section>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="card card-site h-100 p-3">
+                <p class="text-muted mb-1">Articles</p>
+                <p class="display-6 fw-bold mb-0" style="color: #4f6349;">{{ counts.articles }}</p>
+                <span class="small text-muted">publications du blog</span>
+            </section>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="card card-site h-100 p-3">
+                <p class="text-muted mb-1">Commentaires</p>
+                <p class="display-6 fw-bold mb-0" style="color: #4f6349;">{{ counts.comments }}</p>
+                <span class="small text-muted">commentaires publiés</span>
+            </section>
+        </div>
+    </div>
+
+    <section class="card card-site p-3 p-md-4">
+        <h2 class="h5 mb-3">Gestion du site</h2>
+        <p><a href="{{ path('app_admin_customization_index') }}" class="btn btn-site btn-sm">Personnaliser le site</a></p>
+        <p class="text-muted mb-3">Choisissez une rubrique dans le menu pour gérer les contenus du site.</p>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <div class="border rounded-3 p-3 h-100 bg-white">
+                    <h3 class="h6 mb-1">Cavalerie</h3>
+                    <p class="small text-muted mb-2">Gérer les fiches et les photos des poneys.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="border rounded-3 p-3 h-100 bg-white">
+                    <h3 class="h6 mb-1">Tarifs</h3>
+                    <p class="small text-muted mb-0">Les outils de gestion des tarifs seront ajoutés dans cette rubrique.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="border rounded-3 p-3 h-100 bg-white">
+                    <h3 class="h6 mb-1">Blog</h3>
+                    <p class="small text-muted mb-0">Vous pourrez créer, modifier et supprimer les articles du blog.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="border rounded-3 p-3 h-100 bg-white">
+                    <h3 class="h6 mb-1">Commentaires</h3>
+                    <p class="small text-muted mb-0">Vous pourrez consulter et supprimer les commentaires publiés.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

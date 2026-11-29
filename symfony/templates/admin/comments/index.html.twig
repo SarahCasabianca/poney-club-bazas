@@ -1,0 +1,11 @@
+{% extends 'admin/base.html.twig' %}
+{# Render the title section of the template. #}
+{% block title %}Gestion des commentaires - Administration{% endblock %}
+{# Render the body section of the template. #}
+{% block body %}
+<h1 class="h2 mb-1">Gestion des commentaires</h1><p class="text-muted mb-4">Consultez les commentaires publiés et supprimez ceux qui ne doivent pas rester en ligne.</p>
+<div class="card card-site p-3 p-md-4"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Auteur</th><th>Commentaire</th><th>Article</th><th>Date</th><th class="text-end">Action</th></tr></thead><tbody>
+{# Display each item from the collection. #}
+{% for comment in comments %}<tr><td class="fw-semibold">{{ comment.pseudo }}</td><td style="min-width: 220px; white-space: pre-wrap">{{ comment.content }}</td><td>{{ comment.article.title }}</td><td class="text-nowrap">{{ comment.date|date('d/m/Y H:i') }}</td><td class="text-end"><form method="post" action="{{ path('app_admin_comment_delete', {id: comment.id}) }}" onsubmit="return confirm('Supprimer ce commentaire ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete_comment_' ~ comment.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td></tr>{% else %}<tr><td colspan="5" class="text-center text-muted py-4">Aucun commentaire.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

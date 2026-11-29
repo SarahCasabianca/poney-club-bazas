@@ -1,0 +1,11 @@
+{% extends 'admin/base.html.twig' %}
+{# Render the title section of the template. #}
+{% block title %}Gestion du blog - Administration{% endblock %}
+{# Render the body section of the template. #}
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><h1 class="h2 mb-1">Gestion du blog</h1><p class="text-muted mb-0">Créez et mettez à jour les articles publiés sur le site.</p></div><div class="d-flex gap-2"><a href="{{ path('app_admin_blog_categories') }}" class="btn btn-outline-secondary">Catégories</a><a href="{{ path('app_admin_blog_new') }}" class="btn btn-site">Nouvel article</a></div></div>
+<div class="card card-site p-3 p-md-4"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Article</th><th>Catégorie</th><th>Date</th><th class="text-end">Actions</th></tr></thead><tbody>
+{# Display each item from the collection. #}
+{% for article in articles %}<tr><td class="fw-semibold">{{ article.title }}</td><td>{{ article.category.name }}</td><td>{{ article.date|date('d/m/Y') }}</td><td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{{ path('app_admin_blog_edit', {id: article.id}) }}">Modifier</a> <form class="d-inline" method="post" action="{{ path('app_admin_blog_delete', {id: article.id}) }}" onsubmit="return confirm('Supprimer cet article et ses commentaires ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete_article_' ~ article.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted py-4">Aucun article pour le moment.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

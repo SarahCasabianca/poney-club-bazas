@@ -1,0 +1,61 @@
+{% extends 'admin/base.html.twig' %}
+
+{# Render the title section of the template. #}
+{% block title %}{{ mode == 'new' ? 'Ajouter un tarif' : 'Modifier un tarif' }} - Administration{% endblock %}
+
+{# Render the body section of the template. #}
+{% block body %}
+    <div class="mb-4">
+        <h1 class="h2 mb-1">{{ mode == 'new' ? 'Ajouter un tarif' : 'Modifier un tarif' }}</h1>
+        <p class="text-muted mb-0">Les champs marqués d'un astérisque sont obligatoires.</p>
+    </div>
+
+    {# The same form is used for both adding and editing a rate. #}
+    <section class="card card-site p-3 p-md-4">
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('rate_form') }}">
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Nom du tarif *</label>
+                <input type="text" class="form-control" id="name" name="name" maxlength="150" required value="{{ rate.name|default('') }}">
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label for="price" class="form-label">Prix en euros *</label>
+                    <div class="input-group">
+                        <input type="text" inputmode="decimal" class="form-control" id="price" name="price" required placeholder="Ex. 19,00" value="{{ rate.price|default('') }}">
+                        <span class="input-group-text">€</span>
+                    </div>
+                    <div class="form-text">Tu peux utiliser une virgule ou un point pour les décimales.</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="position" class="form-label">Ordre d'affichage *</label>
+                    <input type="number" min="1" class="form-control" id="position" name="position" required value="{{ rate.position|default(1) }}">
+                    <div class="form-text">Un nombre plus petit affiche le tarif plus haut dans sa catégorie.</div>
+                </div>
+            </div>
+
+            <div class="my-3">
+                <label for="category" class="form-label">Catégorie *</label>
+                <select class="form-select" id="category" name="category" required>
+                    <option value="">Choisir une catégorie</option>
+                    {# Display each item from the collection. #}
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if rate.category and rate.category.id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="description" class="form-label">Description complémentaire</label>
+                <textarea class="form-control" id="description" name="description" rows="3">{{ rate.description|default('') }}</textarea>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-site">Enregistrer</button>
+                <a href="{{ path('app_admin_rate_index') }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

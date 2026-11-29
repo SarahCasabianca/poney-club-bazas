@@ -1,0 +1,13 @@
+{% extends 'admin/base.html.twig' %}
+{# Render the title section of the template. #}
+{% block title %}{{ mode == 'new' ? 'Nouvel article' : 'Modifier un article' }} - Administration{% endblock %}
+{# Render the body section of the template. #}
+{% block body %}
+<h1 class="h2 mb-1">{{ mode == 'new' ? 'Nouvel article' : 'Modifier un article' }}</h1><p class="text-muted mb-4">Les articles enregistrés sont visibles sur le blog public.</p>
+<section class="card card-site p-3 p-md-4"><form method="post" enctype="multipart/form-data"><input type="hidden" name="_token" value="{{ csrf_token('admin_article_form') }}">
+<div class="mb-3"><label class="form-label" for="title">Titre *</label><input class="form-control" id="title" name="title" maxlength="255" required value="{{ article.title|default('') }}"></div>
+<div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label" for="category">Catégorie *</label><select class="form-select" id="category" name="category" required><option value="">Choisir</option>{% for category in categories %}<option value="{{ category.id }}" {% if article.category and article.category.id == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div><div class="col-md-6"><label class="form-label" for="date">Date de publication *</label><input class="form-control" type="datetime-local" id="date" name="date" required value="{{ article.date ? article.date|date('Y-m-d\\TH:i') : 'now'|date('Y-m-d\\TH:i') }}"></div></div>
+<div class="mb-3"><label class="form-label" for="content">Contenu *</label><textarea class="form-control" id="content" name="content" rows="12" required>{{ article.content|default('') }}</textarea><div class="form-text">Le contenu est enregistré en texte brut ; les retours à la ligne sont conservés sur la page de l’article.</div></div>
+<div class="mb-4"><label class="form-label" for="image">Image principale</label>{% if article.images|length > 0 %}<div class="mb-2"><img src="{{ article.images|first.path }}" alt="Image actuelle" class="img-thumbnail" style="max-height: 140px"></div>{% endif %}<input class="form-control" type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp,image/gif"><div class="form-text">JPG, PNG, WEBP ou GIF, 5 Mo maximum. L'image actuelle est conservée si aucun fichier n'est choisi.</div></div>
+<div class="d-flex gap-2 flex-wrap"><button class="btn btn-site" type="submit">Enregistrer</button><a class="btn btn-outline-secondary" href="{{ path('app_admin_blog_index') }}">Annuler</a></div></form></section>
+{% endblock %}

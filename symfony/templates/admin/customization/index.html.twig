@@ -1,0 +1,83 @@
+{% extends 'admin/base.html.twig' %}
+
+{# Render the title section of the template. #}
+{% block title %}Personnalisation du site - Administration{% endblock %}
+
+{# The settings below control the public site's appearance and contact details. #}
+{% block body %}
+    <div class="mb-4">
+        <h1 class="h2 mb-1">Personnalisation du site</h1>
+        <p class="text-muted mb-0">Modifiez les couleurs, les images et les coordonnées affichées sur le site public.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_token" value="{{ csrf_token('site_customization') }}">
+
+        <section class="card card-site p-3 p-md-4 mb-4">
+            <h2 class="h5 mb-3">Couleurs du site</h2>
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <label for="background_color" class="form-label">Couleur du fond</label>
+                    <input type="color" class="form-control form-control-color w-100" id="background_color" name="background_color" value="{{ settings.background_color|default('#FAF6EE') }}">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="primary_color" class="form-label">Couleur principale (boutons et liens)</label>
+                    <input type="color" class="form-control form-control-color w-100" id="primary_color" name="primary_color" value="{{ settings.primary_color|default('#4F6349') }}">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="secondary_color" class="form-label">Couleur secondaire</label>
+                    <input type="color" class="form-control form-control-color w-100" id="secondary_color" name="secondary_color" value="{{ settings.secondary_color|default('#3B2A1E') }}">
+                </div>
+            </div>
+        </section>
+
+        <section class="card card-site p-3 p-md-4 mb-4">
+            <h2 class="h5 mb-2">Logo et images</h2>
+            <p class="small text-muted">Formats acceptés : JPG, PNG, WEBP ou GIF. Taille maximale : 5 Mo par image. L'image actuelle est conservée si aucun nouveau fichier n'est sélectionné.</p>
+            <div class="row g-4">
+                {% set image_fields = {
+                    'logo': 'Logo du site',
+                    'banner_1': 'Bannière 1 de l’accueil',
+                    'banner_2': 'Bannière 2 de l’accueil',
+                    'banner_3': 'Bannière 3 de l’accueil',
+                    'home_club_riders_image': 'Image « Cavaliers du club »',
+                    'home_visiting_riders_image': 'Image « Cavaliers de passage »'
+                } %}
+                {# Display each item from the collection. #}
+                {% for key, label in image_fields %}
+                    <div class="col-12 col-md-6">
+                        <label for="{{ key }}" class="form-label fw-bold">{{ label }}</label>
+                        {# Show this section only when the condition is met. #}
+                        {% if settings[key]|default('') %}
+                            <div class="mb-2">
+                                <img src="{{ settings[key] }}" alt="{{ label }}" class="img-thumbnail" style="max-height: 130px; max-width: 100%; object-fit: contain;">
+                            </div>
+                        {% endif %}
+                        <input type="file" class="form-control" id="{{ key }}" name="{{ key }}" accept="image/jpeg,image/png,image/webp,image/gif">
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card card-site p-3 p-md-4 mb-4">
+            <h2 class="h5 mb-3">Coordonnées du club</h2>
+            <div class="mb-3">
+                <label for="contact_address" class="form-label">Adresse</label>
+                <input type="text" class="form-control" id="contact_address" name="contact_address" value="{{ settings.contact_address|default('Lieu-dit Garlope, 33430 Bazas') }}">
+            </div>
+            <div class="mb-3">
+                <label for="contact_phone" class="form-label">Téléphone</label>
+                <input type="text" class="form-control" id="contact_phone" name="contact_phone" value="{{ settings.contact_phone|default('06 43 26 11 29') }}">
+            </div>
+            <div>
+                <label for="contact_email" class="form-label">Adresse e-mail affichée</label>
+                <input type="email" class="form-control" id="contact_email" name="contact_email" value="{{ settings.contact_email|default('') }}">
+            </div>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-site">Enregistrer les modifications</button>
+            <a href="{{ path('app_admin_dashboard') }}" class="btn btn-outline-secondary">Retour au tableau de bord</a>
+        </div>
+    </form>
+{% endblock %}
