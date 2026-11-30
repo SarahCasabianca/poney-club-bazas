@@ -4,6 +4,7 @@
 
 {# Render the title section of the template. #}
 {% block title %}Accueil – Poney Club de Bazas{% endblock %}
+{% block meta_description %}{{ site_config.home_tagline }} – Cours d’équitation, stages et balades à poney à Bazas (Gironde), dans une clairière de pins et de châtaigniers.{% endblock %}
 
 {# Default text if block is not set #}
 {% block body %}
@@ -94,7 +95,7 @@
         </h1>
 
         <p class="text-secondary mb-3">
-            Cadre familial, nature, dès 2 ans
+            {{ site_config.home_tagline }}
         </p>
 
         <a href="{{ path('app_contact') }}"
@@ -117,28 +118,11 @@
 
     <div class="card-site">
 
-        <p>
-            Au Poney Club de Bazas, Perrine vous accueille
-            dans un cadre calme et familial, au milieu d'une
-            clairière de pins et de châtaigniers, avec des
-            allées de sable, des vues imprenables, le bleu
-            du ciel et le vert des pins...
-        </p>
-
-        <p>
-            Découverte dès l'âge de 2 ans.
-            Apprentissage ludique.
-        </p>
-
-        <p>
-            Un univers idéal pour venir gambader à dos
-            de nos amis les poneys.
-        </p>
-
-        <p class="mb-0">
-            À 3 min du McDo et Super U.<br>
-            Accessible à vélo par piste cyclable.
-        </p>
+        {# Paragraphs are separated by a blank line; single line breaks become <br>. #}
+        {% set club_paragraphs = site_config.home_club_text|split("\n\n")|filter(p => p|trim is not empty) %}
+        {% for paragraph in club_paragraphs %}
+            <p{% if loop.last %} class="mb-0"{% endif %}>{{ paragraph|trim|nl2br }}</p>
+        {% endfor %}
 
     </div>
 
@@ -169,8 +153,7 @@
                 <h3 class="h5 fw-bold">Cavaliers du club</h3>
 
                 <p class="small text-secondary mb-0">
-                    Cours à l'année dès 2 ans, tous niveaux.
-                    Balades en forêt, obstacle, dressage et éthologie.
+                    {{ site_config.home_club_riders_text|nl2br }}
                 </p>
 
             </div>
@@ -189,9 +172,7 @@
                 <h3 class="h5 fw-bold">Cavaliers de passage</h3>
 
                 <p class="small text-secondary mb-0">
-                    Séance découverte, stages de perfectionnement
-                    et balades en forêt. Ouvert pendant les vacances
-                    scolaires, du lundi au vendredi.
+                    {{ site_config.home_visiting_riders_text|nl2br }}
                 </p>
 
             </div>

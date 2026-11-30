@@ -8,6 +8,7 @@
 /node_modules/
 /var/
 /vendor/
+/public/robots.txt
 ###< symfony/framework-bundle ###
 
 ###> phpunit/phpunit ###

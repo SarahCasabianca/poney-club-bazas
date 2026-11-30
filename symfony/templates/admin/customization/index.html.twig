@@ -7,7 +7,7 @@
 {% block body %}
     <div class="mb-4">
         <h1 class="h2 mb-1">Personnalisation du site</h1>
-        <p class="text-muted mb-0">Modifiez les couleurs, les images et les coordonnées affichées sur le site public.</p>
+        <p class="text-muted mb-0">Modifiez les couleurs, les images, les textes de l'accueil et les coordonnées affichées sur le site public.</p>
     </div>
 
     <form method="post" enctype="multipart/form-data">
@@ -56,6 +56,27 @@
                         <input type="file" class="form-control" id="{{ key }}" name="{{ key }}" accept="image/jpeg,image/png,image/webp,image/gif">
                     </div>
                 {% endfor %}
+            </div>
+        </section>
+
+        <section class="card card-site p-3 p-md-4 mb-4">
+            <h2 class="h5 mb-2">Textes de la page d'accueil</h2>
+            <p class="small text-muted">Laissez une ligne vide entre deux paragraphes. Un champ vidé reprend le texte d'origine.</p>
+            <div class="mb-3">
+                <label for="home_tagline" class="form-label fw-bold">Phrase sous la bannière</label>
+                <input type="text" class="form-control" id="home_tagline" name="home_tagline" value="{{ settings.home_tagline }}">
+            </div>
+            <div class="mb-3">
+                <label for="home_club_text" class="form-label fw-bold">Texte « Le club »</label>
+                <textarea class="form-control" id="home_club_text" name="home_club_text" rows="10">{{ settings.home_club_text }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label for="home_club_riders_text" class="form-label fw-bold">Texte « Cavaliers du club »</label>
+                <textarea class="form-control" id="home_club_riders_text" name="home_club_riders_text" rows="3">{{ settings.home_club_riders_text }}</textarea>
+            </div>
+            <div>
+                <label for="home_visiting_riders_text" class="form-label fw-bold">Texte « Cavaliers de passage »</label>
+                <textarea class="form-control" id="home_visiting_riders_text" name="home_visiting_riders_text" rows="3">{{ settings.home_visiting_riders_text }}</textarea>
             </div>
         </section>
 

@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\ConfigurationRepository;
+use App\Twig\SiteConfigurationExtension;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,7 +34,7 @@ class AdminCustomizationController extends AbstractController
         Request $request,
         ConfigurationRepository $configurationRepository,
     ): Response {
-        $settings = $configurationRepository->getAllAsArray();
+        $settings = SiteConfigurationExtension::withHomeTextDefaults($configurationRepository->getAllAsArray());
 
         // Check this condition before continuing.
         if ($request->isMethod('POST')) {
@@ -59,11 +60,15 @@ class AdminCustomizationController extends AbstractController
                 'contact_address',
                 'contact_phone',
                 'contact_email',
+                'home_tagline',
+                'home_club_text',
+                'home_club_riders_text',
+                'home_visiting_riders_text',
             ];
 
             // Process each item in the collection.
             foreach ($textFields as $key) {
-                $value = trim((string) $request->request->get($key, ''));
+                $value = trim(str_replace("\r\n", "\n", (string) $request->request->get($key, '')));
                 $configurationRepository->setValue($key, $value);
             }
 

@@ -2,6 +2,9 @@
 
 {# Render the title section of the template. #}
 {% block title %}{{ article.title }} – Poney Club de Bazas{% endblock %}
+{% block meta_description %}{{ article.content|striptags }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block meta_image %}{% if article.images|length > 0 %}/{{ (article.images|first).path }}{% endif %}{% endblock %}
 
 {# Render the body section of the template. #}
 {% block body %}
