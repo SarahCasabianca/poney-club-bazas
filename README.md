@@ -1,212 +1,493 @@
-# Poney Club de Bazas
+# Poney Club de Bazas / Bazas Pony Club
 
-Web application built with **Symfony 7.4**, **PHP 8.3** for local
-development, **Doctrine ORM**, **MySQL 8.4**, **Twig**, and **Bootstrap
-5.3**. The project includes a public-facing website and a protected
-administration area.
+[Français](#français) · [English](#english)
 
-## 1. Requirements
+---
 
-- Docker Desktop with Docker Compose
-- Git (optional, but recommended for version control)
-- A modern web browser
+<a id="français"></a>
 
-The PHP application runs inside an Apache container. You do not need to
-install PHP or MySQL directly on Windows to run the Docker development
-environment.
+# 🇫🇷 Français
 
-## 2. Initial configuration
+Site vitrine avec espace d'administration pour le Poney Club de Bazas.
+Projet réalisé dans le cadre du titre professionnel DWWM (AFPA de Bègles).
 
-From the project root directory (`poney-club-env`):
+- **Back-end** : Symfony 7.4, PHP 8.3 (local) / PHP 8.2 minimum (production), Doctrine ORM
+- **Base de données** : MySQL 8.4
+- **Front-end** : Twig, Bootstrap 5.3, un peu de JavaScript
+- **Environnement de développement** : Docker Compose (Apache + PHP, MySQL, phpMyAdmin)
+- **Production** : hébergement OVH, https://poneyclub.sarah-casabianca.fr
 
-1.  Copy `.env.example` to `.env`.
-2.  Inside the `symfony/` directory, copy `.env.local.example` to
-    `.env.local`.
-3.  Keep the database host set to `database` and the internal port set
-    to `3306` in `DATABASE_URL`. This is the Docker service name, not
-    `localhost`.
-4.  The credentials in the example files are for local development only.
-    Do not reuse them in production.
-5.  To send emails from the contact form, replace `MAILER_DSN` in
-    `symfony/.env.local` with the SMTP settings provided by your email
-    provider. Never commit or publish those credentials.
+---
 
-Local environment files such as `.env`, `.env.local`, and other
-machine-specific variants must not be committed to Git.
+### 1. Fonctionnalités
 
-## 3. Start the project without deleting data
+**Site public**
 
-Open PowerShell in the project root (`poney-club-env`) and run:
+- Accueil et présentation du club
+- Cavalerie (liste des chevaux et poneys)
+- Tarifs, par catégorie et par saison
+- Blog : articles, commentaires, bouton « j'aime »
+- Formulaire de contact (envoi par e-mail à la propriétaire)
+- Mentions légales
+
+**Espace d'administration** (`/admin`, réservé au rôle `ROLE_ADMIN`)
+
+- Connexion sécurisée (mot de passe haché, protection CSRF)
+- Tableau de bord
+- Gestion des chevaux, des tarifs et de leurs catégories
+- Gestion des articles et des catégories du blog
+- Suppression des commentaires
+- Personnalisation du site (couleurs, images, coordonnées)
+
+---
+
+### 2. Installation en local (Windows + Docker Desktop)
+
+#### Prérequis
+
+- Docker Desktop, **lancé** (attendre que l'indicateur soit vert)
+- Git
+- Un navigateur
+
+Il n'est pas nécessaire d'installer PHP ni MySQL sur Windows : tout tourne dans les conteneurs.
+
+#### Étape 1 : récupérer le projet
+
+```powershell
+cd C:\
+git clone https://github.com/SarahCasabianca/poney-club-bazas.git
+cd poney-club-bazas
+```
+
+Toutes les commandes suivantes se lancent depuis ce dossier (celui qui contient `docker-compose.yml`).
+
+#### Étape 2 : créer les fichiers de configuration locale
+
+Ces fichiers contiennent des réglages propres à la machine. Ils ne sont **pas** versionnés.
+
+```powershell
+copy .env.example .env
+copy symfony\.env.local.example symfony\.env.local
+```
+
+- `.env` (à la racine) : variables lues par Docker Compose (identifiants MySQL).
+- `symfony\.env.local` : variables lues par Symfony (`DATABASE_URL`, `MAILER_DSN`).
+
+Dans `DATABASE_URL`, l'hôte doit rester `database` (nom du service Docker) et le port `3306`. Ne pas mettre `localhost`.
+
+Les identifiants des fichiers d'exemple servent uniquement au développement. Ne jamais les réutiliser en production.
+
+#### Étape 3 : démarrer les conteneurs
 
 ```powershell
 docker compose up -d --build
 docker compose ps
 ```
 
-Local URLs:
+Les trois services (`app`, `database`, `phpmyadmin`) doivent être « running ». La base met environ 30 secondes à devenir « healthy » : l'application attend qu'elle soit prête.
 
-- Website: <http://localhost:8080>
-- phpMyAdmin: <http://localhost:8081>
-- MySQL from Windows: `127.0.0.1:3307`
+#### Étape 4 : installer les dépendances PHP
 
-From the Symfony container, MySQL is available at `database:3306`.
+Le dossier `vendor/` n'est pas versionné, il faut le recréer :
 
-On a **new, empty database only**, run the Doctrine migrations and load
-the demonstration data:
+```powershell
+docker compose exec app composer install
+```
+
+#### Étape 5 : créer la base de données
+
+À faire **uniquement sur une base neuve** :
 
 ```powershell
 docker compose exec app php bin/console doctrine:migrations:migrate --no-interaction
 docker compose exec app php bin/console doctrine:fixtures:load --no-interaction
 ```
 
-**Warning:** `doctrine:fixtures:load` purges the data in the target
-database by default before loading the fixtures. Only run it against a
-new development database, or after backing up any data you want to keep.
+> **Attention** : `doctrine:fixtures:load` vide la base avant de charger les données de démonstration. Ne jamais l'exécuter sur une base contenant des données à conserver, et jamais en production.
 
-To create an administrator account:
+#### Étape 6 : créer un compte administrateur
 
 ```powershell
 docker compose exec app php bin/console app:admin:create
 ```
 
-Follow the prompts displayed by the command. Do not use development or
-demonstration credentials in production.
+La commande pose des questions (e-mail, mot de passe). Le mot de passe est haché avant d'être enregistré.
 
-## 4. Useful commands
+#### Étape 7 : vérifier
 
-Open a shell in the PHP container:
+| Service              | Adresse                     |
+| -------------------- | --------------------------- |
+| Site                 | http://localhost:8080       |
+| Administration       | http://localhost:8080/admin |
+| phpMyAdmin           | http://localhost:8081       |
+| MySQL depuis Windows | `127.0.0.1`, port `3307`    |
+
+---
+
+### 3. Commandes utiles
 
 ```powershell
-docker compose exec app bash
+docker compose stop                 # arrêter (la base est conservée)
+docker compose start                # relancer
+docker compose down                 # supprimer les conteneurs (la base est conservée)
+docker compose down -v              # supprimer aussi la base : DONNÉES PERDUES
+docker compose exec app bash        # ouvrir un terminal dans le conteneur PHP
 ```
 
-From inside the container, in `/var/www/html`:
+Dans le conteneur (`/var/www/html`) :
 
 ```bash
-composer install
 php bin/console about
 php bin/console doctrine:migrations:status
-php bin/console doctrine:migrations:migrate
 php bin/console cache:clear
 ```
 
-Run the automated tests:
+#### Tests automatisés
 
 ```powershell
 docker compose exec app php bin/phpunit --configuration phpunit.dist.xml
 ```
 
-The tests use the `test` environment and the `poneyclub_test` database,
-which is separate from the local `poneyclub` database.
-
-## 5. Docker services
-
-Service Purpose Local port
+Les tests utilisent l'environnement `test` et la base `poneyclub_test`, séparée de la base de développement.
 
 ---
 
-`app` Apache and PHP 8.3 8080
-`database` MySQL 8.4 3307
-`phpmyadmin` Database administration 8081
-
-The database files are stored in the Docker volume `db_data`.
-
-Container management commands:
-
-```powershell
-docker compose stop
-docker compose start
-docker compose down
-```
-
-**Warning:** `docker compose down --volumes` (or
-`docker compose down -v`) also deletes the database volume and all local
-database data. Use it only when you intentionally want to remove that
-data.
-
-## 6. Main features
-
-### Public website
-
-- Home page and club presentation
-- Horse and pony directory
-- Pricing information
-- Blog and article pages
-- Article like system
-- Contact form
-
-### Administration area
-
-- Administrator authentication
-- Dashboard
-- Horse management
-- Pricing and category management
-- Article management and comment moderation
-- Website customization (colours, images, and contact details)
-- Management of the season displayed on the pricing page
-
-## 7. Project structure
+### 4. Structure du projet
 
 ```text
-poney-club-env/
-├── docker/
-│   └── php/                  # PHP image and Apache configuration
+poney-club-bazas/
+├── docker/php/            # Dockerfile PHP/Apache et configuration du site Apache
 ├── symfony/
-│   ├── config/               # Symfony configuration
-│   ├── migrations/           # Doctrine migrations
-│   ├── public/               # Web entry point and public assets
-│   ├── src/                  # Controllers, entities, repositories, forms
-│   ├── templates/             # Twig templates
-│   └── .env.local            # Local configuration (not versioned)
-├── .env                      # Docker Compose environment variables
-├── .env.example              # Example Docker configuration
-└── docker-compose.yml         # Docker services definition
+│   ├── config/            # Configuration Symfony (sécurité, mailer, Doctrine...)
+│   ├── migrations/        # Migrations Doctrine (historique de la base)
+│   ├── public/            # Point d'entrée web, CSS, JavaScript, images, uploads
+│   ├── src/               # Contrôleurs, entités, dépôts, formulaires, commande admin
+│   ├── templates/         # Vues Twig (site public et administration)
+│   ├── tests/             # Tests automatisés
+│   ├── .env               # Valeurs par défaut Symfony (versionné, sans secret)
+│   └── .env.local         # Réglages de la machine (non versionné)
+├── .env                   # Variables Docker Compose (non versionné)
+├── .env.example           # Modèle du .env
+└── docker-compose.yml     # Définition des 3 services
 ```
 
-## 8. Production hosting (OVH)
+---
 
-The application is deployed on OVH and is available at:
+### 5. Déploiement en production (OVH)
 
-<https://poneyclub.sarah-casabianca.fr>
+Le site est en ligne sur https://poneyclub.sarah-casabianca.fr.
 
-The production hosting environment uses PHP 8.2, while the local Docker
-development environment uses PHP 8.3. Symfony 7.4 supports PHP 8.2 and
-later, but Composer dependencies must also be compatible with the PHP
-version used on the server.
+L'hébergement utilise PHP 8.2 alors que le développement local utilise PHP 8.3. Le projet exige `php >= 8.2` et les dépendances installées doivent rester compatibles avec la version du serveur.
 
-Production configuration must use:
+#### Configuration de production
 
-- `APP_ENV=prod`
-- `APP_DEBUG=0`
-- A unique, securely generated `APP_SECRET`
-- Production-specific `DATABASE_URL` and `MAILER_DSN` values
-- A dedicated production database and database user
-- HTTPS for the website
-- Dependencies installed without development packages, for example
-  with `composer install --no-dev --optimize-autoloader`
-- Database migrations applied only after a database backup
-- Appropriate write permissions for `var/` and `public/uploads/`
+À définir **sur le serveur**, jamais dans Git :
 
-The web server's document root must point to the Symfony `public/`
-directory. Application source files, configuration, migrations, vendor
-files, and environment files must not be directly exposed to the web.
+| Variable       | Valeur                                          |
+| -------------- | ----------------------------------------------- |
+| `APP_ENV`      | `prod`                                          |
+| `APP_DEBUG`    | `0`                                             |
+| `APP_SECRET`   | chaîne aléatoire unique, propre à la production |
+| `DATABASE_URL` | base et utilisateur dédiés à la production      |
+| `MAILER_DSN`   | SMTP réel du fournisseur de messagerie          |
 
-Keep production credentials and secrets on the server. Do not commit
-them to Git or copy local development credentials into the production
-environment. Back up both the production database and uploaded files
-regularly.
+Générer un secret : `php -r "echo bin2hex(random_bytes(16));"`
 
-## 9. Security notes
+#### Procédure de mise en ligne
 
-Before making changes to the production environment:
+1. **Sauvegarder** la base de données de production (export depuis l'interface OVH) avant toute mise à jour.
+2. Envoyer le code sur le serveur (FTP/SFTP ou `git pull`), **sans** `.env.local`, `vendor/` ni `var/`.
+3. Installer les dépendances sans les outils de développement :
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   ```
+4. Appliquer les migrations :
+   ```bash
+   php bin/console doctrine:migrations:migrate --no-interaction
+   ```
+5. Vider et recréer le cache :
+   ```bash
+   php bin/console cache:clear --env=prod
+   ```
+6. Créer le compte administrateur la première fois seulement (`php bin/console app:admin:create`).
+7. Vérifier le site, la connexion à `/admin` et l'envoi d'un message de test depuis le formulaire de contact.
 
-- Use strong, unique passwords.
-- Store secrets in secure server-side environment configuration.
-- Keep HTTPS enabled.
-- Disable debug mode (`APP_ENV=prod` and `APP_DEBUG=0`).
-- Configure a real SMTP service and verify the sender address.
-- Maintain backups of the database and uploaded files.
-- Never deploy local `.env` files, credentials, or development-only
-  files.
-- Do not run destructive fixture-loading or Docker volume-removal
-  commands against production data.
+**Ne jamais charger les fixtures en production** : elles effacent la base.
+
+#### Points de contrôle sur le serveur
+
+- Le dossier racine du site (DocumentRoot) pointe sur `symfony/public/`. Le code source, la configuration, les migrations, `vendor/` et les fichiers `.env` ne doivent pas être accessibles depuis le web.
+- Droits d'écriture sur `var/` et `public/uploads/`.
+- HTTPS activé.
+- `APP_ENV=prod` et `APP_DEBUG=0` : le profiler et les pages d'erreur détaillées doivent être désactivés.
+
+---
+
+### 6. Sécurité
+
+- Mots de passe hachés (`password_hashers` de Symfony), jamais stockés en clair.
+- Protection CSRF sur le formulaire de connexion et sur les actions de modification et de suppression.
+- Zone `/admin` protégée par `access_control` (rôle `ROLE_ADMIN`).
+- Requêtes SQL paramétrées via Doctrine (protection contre l'injection SQL).
+- Échappement automatique de Twig (protection contre les failles XSS).
+- Aucun secret dans le dépôt : `.env`, `.env.local` et les identifiants de production restent hors de Git.
+- Sauvegardes régulières de la base de données et du dossier `public/uploads/`.
+- Veille hebdomadaire : `composer audit` pour détecter les dépendances vulnérables.
+
+---
+
+### 7. Problèmes courants
+
+| Message                                                    | Cause                                | Solution                                                                       |
+| ---------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------ |
+| `Unable to read the "/var/www/html/.env" environment file` | Le fichier `symfony/.env` est absent | Le récupérer depuis Git (`git pull`) ou le recréer, voir la note ci-dessous    |
+| `port is already allocated` (8080, 8081 ou 3307)           | Un autre programme utilise le port   | Arrêter l'autre programme, ou changer le port dans `docker-compose.yml`        |
+| Page blanche ou erreur 500 après le démarrage              | Dépendances non installées           | `docker compose exec app composer install`                                     |
+| Erreur de connexion à la base                              | `DATABASE_URL` incorrect             | Vérifier que l'hôte est `database` et que les identifiants sont ceux du `.env` |
+
+> **Note sur `symfony/.env`** : ce fichier contient seulement des valeurs par défaut sans secret. Il doit être versionné. Le `.gitignore` de la racine doit donc ignorer `/.env` (la racine uniquement) et non `.env`, sinon Git ignore aussi `symfony/.env`.
+
+---
+
+<a id="english"></a>
+
+# 🇬🇧 English
+
+Showcase website with an administration area for the Poney Club de Bazas.
+Project built for the DWWM professional title (AFPA Bègles, France).
+
+- **Back end**: Symfony 7.4, PHP 8.3 (local) / PHP 8.2 minimum (production), Doctrine ORM
+- **Database**: MySQL 8.4
+- **Front end**: Twig, Bootstrap 5.3, a little JavaScript
+- **Development environment**: Docker Compose (Apache + PHP, MySQL, phpMyAdmin)
+- **Production**: OVH hosting, https://poneyclub.sarah-casabianca.fr
+
+---
+
+### 1. Features
+
+**Public website**
+
+- Home page and club presentation
+- Horses (list of horses and ponies)
+- Prices, by category and by season
+- Blog: articles, comments, "like" button
+- Contact form (sent by e-mail to the club owner)
+- Legal notice
+
+**Administration area** (`/admin`, restricted to the `ROLE_ADMIN` role)
+
+- Secure login (hashed password, CSRF protection)
+- Dashboard
+- Management of horses, prices and price categories
+- Management of articles and blog categories
+- Deletion of comments
+- Site customization (colours, images, contact details)
+
+---
+
+### 2. Local installation (Windows + Docker Desktop)
+
+#### Requirements
+
+- Docker Desktop, **running** (wait until its indicator is green)
+- Git
+- A web browser
+
+You do not need to install PHP or MySQL on Windows: everything runs in containers.
+
+#### Step 1: get the project
+
+```powershell
+cd C:\
+git clone https://github.com/SarahCasabianca/poney-club-bazas.git
+cd poney-club-bazas
+```
+
+Run all the following commands from this folder (the one containing `docker-compose.yml`).
+
+#### Step 2: create the local configuration files
+
+These files hold machine-specific settings. They are **not** versioned.
+
+```powershell
+copy .env.example .env
+copy symfony\.env.local.example symfony\.env.local
+```
+
+- `.env` (project root): variables read by Docker Compose (MySQL credentials).
+- `symfony\.env.local`: variables read by Symfony (`DATABASE_URL`, `MAILER_DSN`).
+
+In `DATABASE_URL`, the host must stay `database` (the Docker service name) and the port `3306`. Do not use `localhost`.
+
+The credentials in the example files are for development only. Never reuse them in production.
+
+#### Step 3: start the containers
+
+```powershell
+docker compose up -d --build
+docker compose ps
+```
+
+The three services (`app`, `database`, `phpmyadmin`) must show "running". The database takes about 30 seconds to become "healthy": the application waits for it.
+
+#### Step 4: install the PHP dependencies
+
+The `vendor/` folder is not versioned, so it must be recreated:
+
+```powershell
+docker compose exec app composer install
+```
+
+#### Step 5: create the database
+
+Do this **on a new, empty database only**:
+
+```powershell
+docker compose exec app php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec app php bin/console doctrine:fixtures:load --no-interaction
+```
+
+> **Warning**: `doctrine:fixtures:load` empties the database before loading the demo data. Never run it on a database that holds data you want to keep, and never in production.
+
+#### Step 6: create an administrator account
+
+```powershell
+docker compose exec app php bin/console app:admin:create
+```
+
+The command asks questions (e-mail, password). The password is hashed before being saved.
+
+#### Step 7: check
+
+| Service            | Address                     |
+| ------------------ | --------------------------- |
+| Website            | http://localhost:8080       |
+| Administration     | http://localhost:8080/admin |
+| phpMyAdmin         | http://localhost:8081       |
+| MySQL from Windows | `127.0.0.1`, port `3307`    |
+
+---
+
+### 3. Useful commands
+
+```powershell
+docker compose stop                 # stop (the database is kept)
+docker compose start                # start again
+docker compose down                 # remove the containers (the database is kept)
+docker compose down -v              # also remove the database: DATA LOST
+docker compose exec app bash        # open a shell in the PHP container
+```
+
+Inside the container (`/var/www/html`):
+
+```bash
+php bin/console about
+php bin/console doctrine:migrations:status
+php bin/console cache:clear
+```
+
+#### Automated tests
+
+```powershell
+docker compose exec app php bin/phpunit --configuration phpunit.dist.xml
+```
+
+The tests use the `test` environment and the `poneyclub_test` database, separate from the development database.
+
+---
+
+### 4. Project structure
+
+```text
+poney-club-bazas/
+├── docker/php/            # PHP/Apache Dockerfile and Apache site configuration
+├── symfony/
+│   ├── config/            # Symfony configuration (security, mailer, Doctrine...)
+│   ├── migrations/        # Doctrine migrations (database history)
+│   ├── public/            # Web entry point, CSS, JavaScript, images, uploads
+│   ├── src/               # Controllers, entities, repositories, forms, admin command
+│   ├── templates/         # Twig views (public site and administration)
+│   ├── tests/             # Automated tests
+│   ├── .env               # Symfony default values (versioned, no secret)
+│   └── .env.local         # Machine-specific settings (not versioned)
+├── .env                   # Docker Compose variables (not versioned)
+├── .env.example           # Template for .env
+└── docker-compose.yml     # Definition of the 3 services
+```
+
+---
+
+### 5. Production deployment (OVH)
+
+The site is live at https://poneyclub.sarah-casabianca.fr.
+
+The hosting runs PHP 8.2 while local development runs PHP 8.3. The project requires `php >= 8.2`, and the installed dependencies must stay compatible with the server's PHP version.
+
+#### Production configuration
+
+Set these **on the server**, never in Git:
+
+| Variable       | Value                                        |
+| -------------- | -------------------------------------------- |
+| `APP_ENV`      | `prod`                                       |
+| `APP_DEBUG`    | `0`                                          |
+| `APP_SECRET`   | unique random string, specific to production |
+| `DATABASE_URL` | dedicated production database and user       |
+| `MAILER_DSN`   | real SMTP settings from the e-mail provider  |
+
+Generate a secret: `php -r "echo bin2hex(random_bytes(16));"`
+
+#### Deployment procedure
+
+1. **Back up** the production database (export from the OVH interface) before any update.
+2. Upload the code to the server (FTP/SFTP or `git pull`), **without** `.env.local`, `vendor/` or `var/`.
+3. Install the dependencies without development tools:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   ```
+4. Apply the migrations:
+   ```bash
+   php bin/console doctrine:migrations:migrate --no-interaction
+   ```
+5. Clear and rebuild the cache:
+   ```bash
+   php bin/console cache:clear --env=prod
+   ```
+6. Create the administrator account the first time only (`php bin/console app:admin:create`).
+7. Check the site, the `/admin` login and send a test message from the contact form.
+
+**Never load the fixtures in production**: they erase the database.
+
+#### Server checklist
+
+- The web root (DocumentRoot) points to `symfony/public/`. Source code, configuration, migrations, `vendor/` and `.env` files must not be reachable from the web.
+- Write permission on `var/` and `public/uploads/`.
+- HTTPS enabled.
+- `APP_ENV=prod` and `APP_DEBUG=0`: the profiler and detailed error pages must be disabled.
+
+---
+
+### 6. Security
+
+- Passwords are hashed (Symfony `password_hashers`), never stored in clear text.
+- CSRF protection on the login form and on edit and delete actions.
+- `/admin` is protected by `access_control` (`ROLE_ADMIN`).
+- Parameterized SQL queries through Doctrine (protection against SQL injection).
+- Twig automatic escaping (protection against XSS).
+- No secret in the repository: `.env`, `.env.local` and production credentials stay out of Git.
+- Regular backups of the database and of the `public/uploads/` folder.
+- Weekly watch: `composer audit` to detect vulnerable dependencies.
+
+---
+
+### 7. Troubleshooting
+
+| Message                                                    | Cause                              | Solution                                                                         |
+| ---------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------- |
+| `Unable to read the "/var/www/html/.env" environment file` | The `symfony/.env` file is missing | Get it back from Git (`git pull`) or recreate it, see the note below             |
+| `port is already allocated` (8080, 8081 or 3307)           | Another program uses the port      | Stop the other program, or change the port in `docker-compose.yml`               |
+| Blank page or 500 error after startup                      | Dependencies not installed         | `docker compose exec app composer install`                                       |
+| Database connection error                                  | Wrong `DATABASE_URL`               | Check that the host is `database` and that the credentials match the `.env` file |
+
+> **Note about `symfony/.env`**: this file only holds default values with no secret. It must be versioned. The root `.gitignore` must therefore ignore `/.env` (root only) and not `.env`, otherwise Git also ignores `symfony/.env`.

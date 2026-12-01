@@ -4,7 +4,7 @@ symfony/.env.local
 symfony/.env.local.php
 symfony/.env.*.local
 symfony/public/bundles/
-.env
+/.env
 .env.local
 .env.*.local
 symfony/.env.local.example~
