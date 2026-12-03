@@ -14,7 +14,8 @@ use Symfony\Component\Routing\Attribute\Route;
 class AdminCommentController extends AbstractController
 {
     #[Route('', name: 'index', methods: ['GET'])]
-    // List comments so the admin can moderate them.
+    // FEATURE:COMMENTS (7/10) - moderation list at /admin/commentaires (route app_admin_comment_index) -> admin/comments/index.html.twig
+    // leftJoin + addSelect loads each comment's article in the same query (avoids one extra query per row, the N+1 problem).
     public function index(CommentRepository $comments): Response
     {
         return $this->render('admin/comments/index.html.twig', [
@@ -23,11 +24,11 @@ class AdminCommentController extends AbstractController
     }
 
     #[Route('/{id}/supprimer', name: 'delete', methods: ['POST'], requirements: ['id' => '\\d+'])]
-    // Remove a comment after validating the CSRF token.
-    // Remove the selected resource.
+    // FEATURE:COMMENTS (9/10) - deletes one comment (POST only), flash message, redirect to app_admin_comment_index
+    // Only reachable by a logged-in admin (access_control on ^/admin in security.yaml).
     public function delete(Comment $comment, Request $request, EntityManagerInterface $em): Response
     {
-        // Check this condition before continuing.
+        // The token is generated in admin/comments/index.html.twig; it proves the click came from our admin page (CSRF).
         if (!$this->isCsrfTokenValid('delete_comment_'.$comment->getId(), $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }

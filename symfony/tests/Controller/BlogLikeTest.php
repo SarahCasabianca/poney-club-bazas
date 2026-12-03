@@ -5,6 +5,7 @@ namespace App\Tests\Controller;
 use App\Repository\ArticleRepository;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
+// FEATURE:LIKE_BUTTON (8/8) - functional tests of BlogController::like (CSRF check and one like per session)
 class BlogLikeTest extends WebTestCase
 {
     public function testLikeWithInvalidCsrfTokenReturns403(): void
@@ -36,7 +37,7 @@ class BlogLikeTest extends WebTestCase
 
         $this->assertNotNull($article);
 
-        // Récupération du jeton CSRF depuis la page de l'article.
+        // Read the CSRF token and URL from the data-* attributes of #like-button, like app.js does.
         $crawler = $client->request(
             'GET',
             '/blog/' . $article->getId()
@@ -50,7 +51,7 @@ class BlogLikeTest extends WebTestCase
         $this->assertNotEmpty($token);
         $this->assertNotEmpty($url);
 
-        // Premier like.
+        // First like: must be saved (alreadyLiked = false).
         $client->request('POST', $url, [
             '_token' => $token,
         ]);
@@ -65,7 +66,7 @@ class BlogLikeTest extends WebTestCase
         $this->assertTrue($firstResponse['success']);
         $this->assertFalse($firstResponse['alreadyLiked']);
 
-        // Deuxième tentative avec la même session.
+        // Second like with the same client = same session cookie, so it must be refused.
         $client->request('POST', $url, [
             '_token' => $token,
         ]);
@@ -80,7 +81,7 @@ class BlogLikeTest extends WebTestCase
         $this->assertTrue($secondResponse['success']);
         $this->assertTrue($secondResponse['alreadyLiked']);
 
-        // Le nombre de likes ne doit pas augmenter.
+        // The like count must not change.
         $this->assertSame(
             $firstResponse['likes'],
             $secondResponse['likes']

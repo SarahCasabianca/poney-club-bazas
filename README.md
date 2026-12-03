@@ -22,7 +22,6 @@ Projet réalisé dans le cadre du titre professionnel DWWM (AFPA de Bègles).
 ### 1. Fonctionnalités
 
 **Site public**
-
 - Accueil et présentation du club
 - Cavalerie (liste des chevaux et poneys)
 - Tarifs, par catégorie et par saison
@@ -31,7 +30,6 @@ Projet réalisé dans le cadre du titre professionnel DWWM (AFPA de Bègles).
 - Mentions légales
 
 **Espace d'administration** (`/admin`, réservé au rôle `ROLE_ADMIN`)
-
 - Connexion sécurisée (mot de passe haché, protection CSRF)
 - Tableau de bord
 - Gestion des chevaux, des tarifs et de leurs catégories
@@ -115,12 +113,12 @@ La commande pose des questions (e-mail, mot de passe). Le mot de passe est hach�
 
 #### Étape 7 : vérifier
 
-| Service              | Adresse                     |
-| -------------------- | --------------------------- |
-| Site                 | http://localhost:8080       |
-| Administration       | http://localhost:8080/admin |
-| phpMyAdmin           | http://localhost:8081       |
-| MySQL depuis Windows | `127.0.0.1`, port `3307`    |
+| Service | Adresse |
+|---|---|
+| Site | http://localhost:8080 |
+| Administration | http://localhost:8080/admin |
+| phpMyAdmin | http://localhost:8081 |
+| MySQL depuis Windows | `127.0.0.1`, port `3307` |
 
 ---
 
@@ -173,50 +171,60 @@ poney-club-bazas/
 
 ---
 
-### 5. Déploiement en production (OVH)
+### 5. Déploiement en production (OVH, sans SSH)
 
 Le site est en ligne sur https://poneyclub.sarah-casabianca.fr.
 
-L'hébergement utilise PHP 8.2 alors que le développement local utilise PHP 8.3. Le projet exige `php >= 8.2` et les dépendances installées doivent rester compatibles avec la version du serveur.
+L'offre d'hébergement OVH utilisée **n'a pas d'accès SSH** : la mise en ligne se fait donc par **FTP** (FileZilla) et par l'import d'un fichier SQL dans phpMyAdmin. Il n'est pas possible de lancer `composer` ni `php bin/console` sur le serveur : tout ce qui demande ces commandes est préparé sur l'ordinateur, puis envoyé.
+
+L'hébergement utilise PHP 8.2 alors que le développement local utilise PHP 8.3. Le projet exige `php >= 8.2` et les dépendances envoyées doivent rester compatibles avec PHP 8.2.
 
 #### Configuration de production
 
-À définir **sur le serveur**, jamais dans Git :
+À écrire dans un fichier `symfony/.env.local` **sur le serveur**, jamais dans Git :
 
-| Variable       | Valeur                                          |
-| -------------- | ----------------------------------------------- |
-| `APP_ENV`      | `prod`                                          |
-| `APP_DEBUG`    | `0`                                             |
-| `APP_SECRET`   | chaîne aléatoire unique, propre à la production |
-| `DATABASE_URL` | base et utilisateur dédiés à la production      |
-| `MAILER_DSN`   | SMTP réel du fournisseur de messagerie          |
+| Variable | Valeur |
+|---|---|
+| `APP_ENV` | `prod` |
+| `APP_DEBUG` | `0` |
+| `APP_SECRET` | chaîne aléatoire unique, propre à la production |
+| `DATABASE_URL` | base et utilisateur MySQL créés dans l'espace client OVH |
+| `MAILER_DSN` | SMTP réel du fournisseur de messagerie (le formulaire de contact envoie un vrai e-mail) |
 
 Générer un secret : `php -r "echo bin2hex(random_bytes(16));"`
 
-#### Procédure de mise en ligne
+#### Première mise en ligne
 
-1. **Sauvegarder** la base de données de production (export depuis l'interface OVH) avant toute mise à jour.
-2. Envoyer le code sur le serveur (FTP/SFTP ou `git pull`), **sans** `.env.local`, `vendor/` ni `var/`.
-3. Installer les dépendances sans les outils de développement :
-   ```bash
-   composer install --no-dev --optimize-autoloader
+1. **Domaine** : dans l'espace client OVH, ajouter le sous-domaine dans « Multisite » et choisir comme dossier racine le dossier `public/` du projet (par exemple `poneyclub/symfony/public`). Activer le certificat SSL (HTTPS).
+2. **Base de données** : créer une base MySQL dans l'espace client OVH et noter l'hôte, le nom, l'utilisateur et le mot de passe.
+3. **Dépendances** : sur l'ordinateur, préparer le dossier `vendor/` sans les outils de développement :
+   ```powershell
+   docker compose exec app composer install --no-dev --optimize-autoloader
    ```
-4. Appliquer les migrations :
-   ```bash
-   php bin/console doctrine:migrations:migrate --no-interaction
+   Penser à relancer `composer install` (avec les outils de développement) après l'envoi pour continuer à travailler en local.
+4. **Fichiers** : avec FileZilla, envoyer le contenu de `symfony/` sur le serveur, y compris `vendor/`, mais **sans** `var/`, `tests/` ni le fichier `.env.local` du développement.
+5. **Configuration** : créer sur le serveur le fichier `symfony/.env.local` avec les valeurs du tableau ci-dessus.
+6. **Tables** : exporter la structure de la base locale depuis phpMyAdmin (http://localhost:8081, onglet « Exporter », format SQL) puis l'importer dans la base OVH (onglet « Importer »). **Ne pas importer les données de démonstration** si elles ne doivent pas apparaître en production.
+7. **Compte administrateur** : comme `app:admin:create` ne peut pas être lancée sur le serveur, générer le mot de passe haché en local :
+   ```powershell
+   docker compose exec app php bin/console security:hash-password
    ```
-5. Vider et recréer le cache :
-   ```bash
-   php bin/console cache:clear --env=prod
-   ```
-6. Créer le compte administrateur la première fois seulement (`php bin/console app:admin:create`).
-7. Vérifier le site, la connexion à `/admin` et l'envoi d'un message de test depuis le formulaire de contact.
+   puis insérer une ligne dans la table `admin` de la base OVH (colonnes `email`, `password`, `pseudo`) avec phpMyAdmin.
+8. **Droits d'écriture** : donner les droits d'écriture au dossier `var/` (créé vide) et à `public/uploads/` depuis FileZilla (clic droit, « Droits d'accès au fichier »).
+9. **Vérification** : ouvrir le site, se connecter à `/admin`, envoyer un message de test depuis le formulaire de contact et vérifier qu'il arrive.
+
+#### Mise à jour du site
+
+1. **Sauvegarder** la base de production (export depuis phpMyAdmin) avant toute modification.
+2. Envoyer par FTP uniquement les fichiers modifiés (`src/`, `templates/`, `public/`, `config/`...).
+3. Si la structure de la base a changé, importer le script SQL des modifications dans phpMyAdmin.
+4. Si le site affiche d'anciennes pages, vider le contenu de `var/cache/` sur le serveur.
 
 **Ne jamais charger les fixtures en production** : elles effacent la base.
 
 #### Points de contrôle sur le serveur
 
-- Le dossier racine du site (DocumentRoot) pointe sur `symfony/public/`. Le code source, la configuration, les migrations, `vendor/` et les fichiers `.env` ne doivent pas être accessibles depuis le web.
+- Le dossier racine du site pointe sur `public/`. Le code source, la configuration, les migrations, `vendor/` et les fichiers `.env` ne doivent pas être accessibles depuis le web.
 - Droits d'écriture sur `var/` et `public/uploads/`.
 - HTTPS activé.
 - `APP_ENV=prod` et `APP_DEBUG=0` : le profiler et les pages d'erreur détaillées doivent être désactivés.
@@ -238,14 +246,16 @@ Générer un secret : `php -r "echo bin2hex(random_bytes(16));"`
 
 ### 7. Problèmes courants
 
-| Message                                                    | Cause                                | Solution                                                                       |
-| ---------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------ |
-| `Unable to read the "/var/www/html/.env" environment file` | Le fichier `symfony/.env` est absent | Le récupérer depuis Git (`git pull`) ou le recréer, voir la note ci-dessous    |
-| `port is already allocated` (8080, 8081 ou 3307)           | Un autre programme utilise le port   | Arrêter l'autre programme, ou changer le port dans `docker-compose.yml`        |
-| Page blanche ou erreur 500 après le démarrage              | Dépendances non installées           | `docker compose exec app composer install`                                     |
-| Erreur de connexion à la base                              | `DATABASE_URL` incorrect             | Vérifier que l'hôte est `database` et que les identifiants sont ceux du `.env` |
+| Message | Cause | Solution |
+|---|---|---|
+| `Conflict. The container name "/poneyclub_db" is already in use` | D'anciens conteneurs du projet existent encore | `docker rm -f poneyclub_app poneyclub_db poneyclub_pma`, puis relancer `docker compose up -d --build` |
+| `Unable to read the "/var/www/html/.env" environment file` | Le fichier `symfony/.env` est absent | Le récupérer depuis Git (`git pull`) ou le recréer, voir la note ci-dessous |
+| `port is already allocated` (8080, 8081 ou 3307) | Un autre programme utilise le port | Arrêter l'autre programme, ou changer le port dans `docker-compose.yml` |
+| Page blanche ou erreur 500 après le démarrage | Dépendances non installées | `docker compose exec app composer install` |
+| Erreur de connexion à la base | `DATABASE_URL` incorrect | Vérifier que l'hôte est `database` et que les identifiants sont ceux du `.env` |
 
 > **Note sur `symfony/.env`** : ce fichier contient seulement des valeurs par défaut sans secret. Il doit être versionné. Le `.gitignore` de la racine doit donc ignorer `/.env` (la racine uniquement) et non `.env`, sinon Git ignore aussi `symfony/.env`.
+
 
 ---
 
@@ -267,7 +277,6 @@ Project built for the DWWM professional title (AFPA Bègles, France).
 ### 1. Features
 
 **Public website**
-
 - Home page and club presentation
 - Horses (list of horses and ponies)
 - Prices, by category and by season
@@ -276,7 +285,6 @@ Project built for the DWWM professional title (AFPA Bègles, France).
 - Legal notice
 
 **Administration area** (`/admin`, restricted to the `ROLE_ADMIN` role)
-
 - Secure login (hashed password, CSRF protection)
 - Dashboard
 - Management of horses, prices and price categories
@@ -360,12 +368,12 @@ The command asks questions (e-mail, password). The password is hashed before bei
 
 #### Step 7: check
 
-| Service            | Address                     |
-| ------------------ | --------------------------- |
-| Website            | http://localhost:8080       |
-| Administration     | http://localhost:8080/admin |
-| phpMyAdmin         | http://localhost:8081       |
-| MySQL from Windows | `127.0.0.1`, port `3307`    |
+| Service | Address |
+|---|---|
+| Website | http://localhost:8080 |
+| Administration | http://localhost:8080/admin |
+| phpMyAdmin | http://localhost:8081 |
+| MySQL from Windows | `127.0.0.1`, port `3307` |
 
 ---
 
@@ -418,50 +426,60 @@ poney-club-bazas/
 
 ---
 
-### 5. Production deployment (OVH)
+### 5. Production deployment (OVH, no SSH)
 
 The site is live at https://poneyclub.sarah-casabianca.fr.
 
-The hosting runs PHP 8.2 while local development runs PHP 8.3. The project requires `php >= 8.2`, and the installed dependencies must stay compatible with the server's PHP version.
+The OVH hosting plan used **has no SSH access**: deployment is done through **FTP** (FileZilla) and by importing an SQL file in phpMyAdmin. `composer` and `php bin/console` cannot be run on the server, so everything that needs them is prepared on the computer and then uploaded.
+
+The hosting runs PHP 8.2 while local development runs PHP 8.3. The project requires `php >= 8.2` and the uploaded dependencies must stay compatible with PHP 8.2.
 
 #### Production configuration
 
-Set these **on the server**, never in Git:
+Write these in a `symfony/.env.local` file **on the server**, never in Git:
 
-| Variable       | Value                                        |
-| -------------- | -------------------------------------------- |
-| `APP_ENV`      | `prod`                                       |
-| `APP_DEBUG`    | `0`                                          |
-| `APP_SECRET`   | unique random string, specific to production |
-| `DATABASE_URL` | dedicated production database and user       |
-| `MAILER_DSN`   | real SMTP settings from the e-mail provider  |
+| Variable | Value |
+|---|---|
+| `APP_ENV` | `prod` |
+| `APP_DEBUG` | `0` |
+| `APP_SECRET` | unique random string, specific to production |
+| `DATABASE_URL` | MySQL database and user created in the OVH customer area |
+| `MAILER_DSN` | real SMTP settings from the e-mail provider (the contact form sends a real e-mail) |
 
 Generate a secret: `php -r "echo bin2hex(random_bytes(16));"`
 
-#### Deployment procedure
+#### First deployment
 
-1. **Back up** the production database (export from the OVH interface) before any update.
-2. Upload the code to the server (FTP/SFTP or `git pull`), **without** `.env.local`, `vendor/` or `var/`.
-3. Install the dependencies without development tools:
-   ```bash
-   composer install --no-dev --optimize-autoloader
+1. **Domain**: in the OVH customer area, add the subdomain under "Multisite" and choose the project's `public/` folder as its root folder (for example `poneyclub/symfony/public`). Enable the SSL certificate (HTTPS).
+2. **Database**: create a MySQL database in the OVH customer area and note the host, name, user and password.
+3. **Dependencies**: on the computer, prepare the `vendor/` folder without development tools:
+   ```powershell
+   docker compose exec app composer install --no-dev --optimize-autoloader
    ```
-4. Apply the migrations:
-   ```bash
-   php bin/console doctrine:migrations:migrate --no-interaction
+   Remember to run `composer install` again (with development tools) after uploading, to keep working locally.
+4. **Files**: with FileZilla, upload the content of `symfony/` to the server, including `vendor/`, but **without** `var/`, `tests/` or the development `.env.local` file.
+5. **Configuration**: create the `symfony/.env.local` file on the server with the values from the table above.
+6. **Tables**: export the structure of the local database from phpMyAdmin (http://localhost:8081, "Export" tab, SQL format) and import it into the OVH database ("Import" tab). **Do not import the demo data** if it must not appear in production.
+7. **Administrator account**: since `app:admin:create` cannot run on the server, generate the hashed password locally:
+   ```powershell
+   docker compose exec app php bin/console security:hash-password
    ```
-5. Clear and rebuild the cache:
-   ```bash
-   php bin/console cache:clear --env=prod
-   ```
-6. Create the administrator account the first time only (`php bin/console app:admin:create`).
-7. Check the site, the `/admin` login and send a test message from the contact form.
+   then insert a row in the `admin` table of the OVH database (columns `email`, `password`, `pseudo`) with phpMyAdmin.
+8. **Write permissions**: give write permission to the `var/` folder (created empty) and to `public/uploads/` from FileZilla (right click, "File permissions").
+9. **Check**: open the site, log in at `/admin`, send a test message from the contact form and check that it arrives.
+
+#### Updating the site
+
+1. **Back up** the production database (export from phpMyAdmin) before any change.
+2. Upload by FTP only the modified files (`src/`, `templates/`, `public/`, `config/`...).
+3. If the database structure changed, import the SQL script of the changes in phpMyAdmin.
+4. If the site shows old pages, empty the `var/cache/` folder on the server.
 
 **Never load the fixtures in production**: they erase the database.
 
 #### Server checklist
 
-- The web root (DocumentRoot) points to `symfony/public/`. Source code, configuration, migrations, `vendor/` and `.env` files must not be reachable from the web.
+- The web root points to `public/`. Source code, configuration, migrations, `vendor/` and `.env` files must not be reachable from the web.
 - Write permission on `var/` and `public/uploads/`.
 - HTTPS enabled.
 - `APP_ENV=prod` and `APP_DEBUG=0`: the profiler and detailed error pages must be disabled.
@@ -483,11 +501,12 @@ Generate a secret: `php -r "echo bin2hex(random_bytes(16));"`
 
 ### 7. Troubleshooting
 
-| Message                                                    | Cause                              | Solution                                                                         |
-| ---------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------- |
-| `Unable to read the "/var/www/html/.env" environment file` | The `symfony/.env` file is missing | Get it back from Git (`git pull`) or recreate it, see the note below             |
-| `port is already allocated` (8080, 8081 or 3307)           | Another program uses the port      | Stop the other program, or change the port in `docker-compose.yml`               |
-| Blank page or 500 error after startup                      | Dependencies not installed         | `docker compose exec app composer install`                                       |
-| Database connection error                                  | Wrong `DATABASE_URL`               | Check that the host is `database` and that the credentials match the `.env` file |
+| Message | Cause | Solution |
+|---|---|---|
+| `Conflict. The container name "/poneyclub_db" is already in use` | Old containers of the project still exist | `docker rm -f poneyclub_app poneyclub_db poneyclub_pma`, then run `docker compose up -d --build` again |
+| `Unable to read the "/var/www/html/.env" environment file` | The `symfony/.env` file is missing | Get it back from Git (`git pull`) or recreate it, see the note below |
+| `port is already allocated` (8080, 8081 or 3307) | Another program uses the port | Stop the other program, or change the port in `docker-compose.yml` |
+| Blank page or 500 error after startup | Dependencies not installed | `docker compose exec app composer install` |
+| Database connection error | Wrong `DATABASE_URL` | Check that the host is `database` and that the credentials match the `.env` file |
 
 > **Note about `symfony/.env`**: this file only holds default values with no secret. It must be versioned. The root `.gitignore` must therefore ignore `/.env` (root only) and not `.env`, otherwise Git also ignores `symfony/.env`.

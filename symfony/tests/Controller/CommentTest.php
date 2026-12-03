@@ -5,6 +5,7 @@ namespace App\Tests\Controller;
 use App\Repository\ArticleRepository;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
+// FEATURE:COMMENTS (10/10) - functional tests: form displayed, valid comment saved, invalid comment rejected (422)
 class CommentTest extends WebTestCase
 {
     public function testCommentFormIsDisplayed(): void
@@ -56,6 +57,7 @@ class CommentTest extends WebTestCase
 
         $client->submit($form);
 
+        // Success = redirect to the article page (redirect after POST in BlogController::show).
         $this->assertResponseRedirects(
             '/blog/' . $article->getId()
         );
@@ -92,6 +94,7 @@ class CommentTest extends WebTestCase
 
         $client->submit($form);
 
+        // Symfony answers 422 when a submitted form is invalid; the Assert messages of Comment must be shown.
         $this->assertResponseStatusCodeSame(422);
 
         $this->assertSelectorTextContains(

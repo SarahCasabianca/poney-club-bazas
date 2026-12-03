@@ -3,7 +3,8 @@
 namespace App\Entity;
 
 
-// Main entity for like data.
+// FEATURE:LIKE_BUTTON (6/8) - one row = one like of one article by one browser session -> JSON answer read by public/js/app.js
+// The table name is quoted because LIKE is a reserved SQL word. The unique constraint forbids two likes per session in the database.
 use App\Repository\LikeRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -17,29 +18,30 @@ class Like
     #[ORM\Column]
     private ?int $id = null;
 
+    // PHP session id of the visitor who liked (no user account on the public site).
     #[ORM\Column(length: 191)]
     private ?string $sessionId = null;
 
+    // Set by the server in BlogController::like.
     #[ORM\Column]
     private ?\DateTime $date = null;
 
+    // ManyToOne to Article (owning side, column article_id). Inverse side: Article::$likes.
+    // onDelete CASCADE: deleting an article deletes its likes.
     #[ORM\ManyToOne(inversedBy: 'likes')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Article $article = null;
 
-    // Return the id value.
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    // Return the sessionId value.
     public function getSessionId(): ?string
     {
         return $this->sessionId;
     }
 
-    // Update the sessionId value.
     public function setSessionId(string $sessionId): static
     {
         $this->sessionId = $sessionId;
@@ -47,13 +49,11 @@ class Like
         return $this;
     }
 
-    // Return the date value.
     public function getDate(): ?\DateTime
     {
         return $this->date;
     }
 
-    // Update the date value.
     public function setDate(\DateTime $date): static
     {
         $this->date = $date;
@@ -61,13 +61,11 @@ class Like
         return $this;
     }
 
-    // Return the article value.
     public function getArticle(): ?Article
     {
         return $this->article;
     }
 
-    // Update the article value.
     public function setArticle(?Article $article): static
     {
         $this->article = $article;

@@ -3,7 +3,7 @@
 namespace App\Form;
 
 
-// Form fields and validation for comments.
+// FEATURE:COMMENTS (1/10) - comment form (pseudo + message) shown under each article -> created in BlogController::show
 use App\Entity\Comment;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -13,7 +13,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class CommentType extends AbstractType
 {
-    // Define the fields used to post a blog comment.
+    // Only pseudo and content are fields: article and date are set by the controller, not the visitor.
+    // maxlength only helps the browser; the real rules are the Assert constraints in the Comment entity.
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -28,7 +29,7 @@ class CommentType extends AbstractType
         ;
     }
 
-    // Set the default options for this form.
+    // data_class: the submitted values fill a Comment object. CSRF protection is on by default; this is its error text.
 
     public function configureOptions(OptionsResolver $resolver): void
     {

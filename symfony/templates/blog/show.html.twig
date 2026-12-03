@@ -1,15 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{# Render the title section of the template. #}
+{# Article page rendered by BlogController::show (route app_article). Variables: article, comments, likes, form. #}
 {% block title %}{{ article.title }} – Poney Club de Bazas{% endblock %}
 {% block meta_description %}{{ article.content|striptags }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block meta_image %}{% if article.images|length > 0 %}/{{ (article.images|first).path }}{% endif %}{% endblock %}
 
-{# Render the body section of the template. #}
+{# The title, meta and og blocks above fill the SEO tags of base.html.twig. #}
 {% block body %}
 
-{# Article content and comments #}
+{# FEATURE:BLOG_ADMIN (8/8) - shows one article created in the admin (title, category, images, text) #}
     <a href="{{ path('app_blog') }}" class="back-link mb-3 d-inline-block">← Retour au blog</a>
 
     <article class="card-site card-article mb-4">
@@ -17,14 +17,12 @@
         <h1 class="h3">{{ article.title }}</h1>
 
         {% set images = article.images %}
-        {# Show this section only when the condition is met. #}
+        {# FEATURE:BLOG_IMAGE_UPLOAD (5/5) - first Image = large cover, the others = thumbnails (paths saved by AdminBlogController) #}
         {% if images|length > 0 %}
             {% set cover = images|first %}
             <img src="/{{ cover.path }}" alt="Photo principale de l’article « {{ article.title }} »" class="article-photo mb-2">
-            {# Show this section only when the condition is met. #}
             {% if images|length > 1 %}
                 <div class="row g-2 mb-3">
-                    {# Display each item from the collection. #}
                     {% for image in images|slice(1) %}
                         <div class="col-4">
                             <img src="/{{ image.path }}" alt="Photo {{ loop.index + 1 }} de l’article « {{ article.title }} »" class="article-thumb" loading="lazy">
@@ -40,6 +38,8 @@
 
         <div class="article-content">{{ article.content|nl2br }}</div>
         
+        {# FEATURE:LIKE_BUTTON (2/8) - button carrying the like URL (route app_article_like) and a CSRF token -> public/js/app.js #}
+        {# #like-count and #like-message are updated by app.js with the JSON answer. #}
         <div class="mt-3 d-flex align-items-center gap-3">
             <button
                 type="button"
@@ -63,7 +63,7 @@
     <section class="card-site card-article" aria-labelledby="comments-title">
         <h2 class="h5" id="comments-title">Commentaires ({{ comments|length }})</h2>
 
-        {# Display each item from the collection. #}
+        {# FEATURE:COMMENTS (5/10) - list of comments sent by BlogController::show; the else branch runs when there are none #}
         {% for comment in comments %}
             <div class="comment">
                 <div class="d-flex justify-content-between">
@@ -79,6 +79,7 @@
         <section class="card-site card-article mt-4" id="comment-form" aria-labelledby="comment-form-title">
         <h2 class="h5 mb-3" id="comment-form-title">Laisser un commentaire</h2>
 
+        {# FEATURE:COMMENTS (6/10) - CommentType form, posted back to app_article; #comment-form scrolls back here to show errors #}
         {{ form_start(form, {action: path('app_article', {id: article.id}) ~ '#comment-form'}) }}
             {{ form_errors(form) }}
             {{ form_row(form.pseudo) }}

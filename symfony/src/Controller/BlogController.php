@@ -3,7 +3,8 @@
 namespace App\Controller;
 
 
-// Main controller for blog pages and actions.
+// Public blog: article list (/blog), article page with comments (/blog/{id}) and the AJAX like action.
+// Articles themselves are created and edited in AdminBlogController.
 use App\Entity\Article;
 use App\Entity\Comment;
 use App\Form\CommentType;
@@ -21,7 +22,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 final class BlogController extends AbstractController
 {
     #[Route('/blog', name: 'app_blog')]
-    // Display the public list of blog articles.
+    // FEATURE:BLOG_ADMIN (7/8) - public list at /blog (route app_blog) -> ArticleRepository::findAllForBlog -> blog/index.html.twig
     public function index(ArticleRepository $articleRepository): Response
     {
         return $this->render('blog/index.html.twig', [
@@ -30,7 +31,8 @@ final class BlogController extends AbstractController
     }
 
     #[Route('/blog/{id}', name: 'app_article', requirements: ['id' => '\d+'])]
-    // Display one article and its comments.
+    // Article page /blog/{id} (route app_article). Symfony loads the Article from {id} automatically (404 if missing).
+    // FEATURE:COMMENTS (2/10) - builds CommentType and saves the comment on POST -> Comment entity
     public function show(
         Article $article,
         Request $request,
@@ -42,9 +44,9 @@ final class BlogController extends AbstractController
         $form = $this->createForm(CommentType::class, $comment);
         $form->handleRequest($request);
 
-        // Check this condition before continuing.
+        // Valid = CSRF token OK and the Assert rules of the Comment entity passed.
         if ($form->isSubmitted() && $form->isValid()) {
-            // Fixed by the server, never by the visitor
+            // The article and the date are set by the server, never by the visitor (not form fields).
             $comment
                 ->setArticle($article)
                 ->setDate(new \DateTime());
@@ -54,9 +56,12 @@ final class BlogController extends AbstractController
 
             $this->addFlash('success', 'Merci ! Votre commentaire a été publié.');
 
+            // Redirect after POST so a page refresh does not send the comment twice.
             return $this->redirectToRoute('app_article', ['id' => $article->getId()]);
         }
 
+        // FEATURE:COMMENTS (4/10) - loads the article comments (oldest first) -> blog/show.html.twig
+        // FEATURE:LIKE_BUTTON (1/8) - counts existing likes for the first display -> blog/show.html.twig
         return $this->render('blog/show.html.twig', [
             'article' => $article,
             'comments' => $commentRepository->findBy(['article' => $article], ['date' => 'ASC']),
@@ -67,13 +72,14 @@ final class BlogController extends AbstractController
 
 
     #[Route('/blog/{id}/like', name: 'app_article_like', methods: ['POST'], requirements: ['id' => '\d+'])]
-    // Register a like without requiring a page reload.
+    // FEATURE:LIKE_BUTTON (4/8) - called by fetch() in public/js/app.js, answers JSON -> LikeRepository::findOneByArticleAndSession
+    // No account is needed: a like is tied to the PHP session id, so one like per browser session.
     public function like(
         Article $article,
         Request $request,
         LikeRepository $likeRepository,
         EntityManagerInterface $entityManager): JsonResponse {
-        // Check this condition before continuing.
+        // The token comes from data-token in blog/show.html.twig; it blocks likes forged from another site (CSRF).
         if (!$this->isCsrfTokenValid(
             'like_article_' . $article->getId(),
             $request->request->get('_token')
@@ -91,7 +97,7 @@ final class BlogController extends AbstractController
             $sessionId
         );
 
-        // Check this condition before continuing.
+        // Already liked in this session: save nothing, just send back the current count.
         if ($existingLike !== null) {
             return $this->json([
                 'success' => true,
