@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ContactController extends AbstractController
 {
@@ -30,8 +31,8 @@ class ContactController extends AbstractController
             $data = $form->getData();
 
             $email = (new Email())
-                ->from('contact@poneyclub-bazas.fr')
-                ->to('sarah.casabianca@gmail.com')
+                ->from($this->getParameter('contact.from'))
+                ->to($this->getParameter('contact.to'))
                 ->replyTo($data['email'])
                 ->subject($data['subject'])
                 ->text(
@@ -41,14 +42,15 @@ class ContactController extends AbstractController
                     . "Message :\n" . $data['message']
                 );
 
-            $mailer->send($email);
+            try {
+                $mailer->send($email);
+                $this->addFlash('success', 'Votre message a bien été envoyé !');
 
-            $this->addFlash(
-                'success',
-                'Votre message a bien été envoyé !'
-            );
-
-            return $this->redirectToRoute('app_contact');
+                return $this->redirectToRoute('app_contact');
+            } catch (TransportExceptionInterface $e) {
+                // Send failed: display an error message
+                $this->addFlash('error', "Le message n'a pas pu être envoyé. Merci de réessayer plus tard.");
+            }
         }
 
         return $this->render('contact/index.html.twig', [

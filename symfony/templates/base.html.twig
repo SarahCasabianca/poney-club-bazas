@@ -61,6 +61,10 @@
             <div class="alert alert-success" role="status">{{ message }}</div>
         {% endfor %}
 
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger" role="alert">{{ message }}</div>
+        {% endfor %}
+
         {# Render the body section of the template. #}
         {% block body %}{% endblock %}
     </main>
